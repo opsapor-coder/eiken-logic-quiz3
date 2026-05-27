@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>英検®準2級 熟語マスター</title>
+    <!-- Tailwind CSS (デザイン最適化用ライブラリ) -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Lucide Icons (モダンなアイコンライブラリ) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* タッチデバイスでの不要な選択やハイライトを無効化し、アプリ感を向上 */
+        body {
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        /* スムーズなアニメーション */
+        .fade-in-up {
+            animation: fadeInUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- --- 固定ヘッダー --- -->
+    <header class="sticky top-0 z-30 bg-gradient-to-r from-emerald-600 to-teal-700 text-white shadow-md px-4 py-3">
+        <div class="max-w-md mx-auto flex items-center justify-between">
+            <div class="flex items-center space-x-2 cursor-pointer" onclick="confirmGoHome()">
+                <div class="p-1 bg-white/10 rounded-lg">
+                    <i data-lucide="book-open" class="w-5 h-5 text-emerald-200"></i>
+                </div>
+                <div>
+                    <h1 class="text-base font-bold tracking-tight">英検®準2級 熟語マスター</h1>
+                    <p class="text-[9px] text-emerald-100 opacity-80">50選を完璧にして、ルーズな自分を突破！</p>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2 text-xs">
+                <span id="header-badge" class="bg-white/15 px-2 py-0.5 rounded-full font-bold">
+                    0%
+                </span>
+                <button id="nav-home-btn" onclick="confirmGoHome()" class="hidden bg-teal-800 hover:bg-teal-900 active:scale-95 transition px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1">
+                    <i data-lucide="home" class="w-3.5 h-3.5"></i>ホーム
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- --- メイン表示エリア --- -->
+    <main class="flex-1 max-w-md w-full mx-auto px-4 py-5 flex flex-col justify-between">
+        
+        <!-- ==================== SCREEN 1: HOME ==================== -->
+        <div id="screen-home" class="space-y-5 flex-1 flex flex-col">
+            
+            <!-- 継続を促す応援メッセージ（ローカル進捗に合わせた変化付き） -->
+            <div id="motivation-banner" class="bg-gradient-to-r from-teal-50 to-emerald-50 border border-teal-200/50 rounded-2xl p-4 flex items-start gap-3 shadow-xs">
+                <div class="p-2 bg-emerald-100 text-emerald-700 rounded-xl shrink-0">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div class="text-xs">
+                    <span id="banner-title" class="font-bold text-teal-900 block">毎日「ルール」を決めて少しずつ進めよう！</span>
+                    <p id="banner-desc" class="text-teal-700 text-[11px] mt-0.5 leading-relaxed">
+                        一回10問だけでも立派な一歩。決めたルールを守り抜くことで、知識も習慣も確実に身につきます。
+                    </p>
+                </div>
+            </div>
+
+            <!-- タブコントロール -->
+            <div class="flex bg-slate-200/60 p-1 rounded-xl">
+                <button id="tab-btn-dashboard" onclick="switchHomeTab('dashboard')" class="flex-1 py-2 text-xs font-bold text-center rounded-lg bg-white text-emerald-700 shadow-xs transition-all">
+                    ダッシュボード
+                </button>
+                <button id="tab-btn-list" onclick="switchHomeTab('list')" class="flex-1 py-2 text-xs font-bold text-center rounded-lg text-slate-500 hover:text-slate-700 transition-all">
+                    熟語一覧 (50)
+                </button>
+            </div>
+
+            <!-- SUB-TAB: ダッシュボード -->
+            <div id="tab-content-dashboard" class="space-y-5 fade-in-up">
+                
+                <!-- 達成度可視化メーター -->
+                <div class="bg-white rounded-2xl p-5 border border-slate-200/60 shadow-sm flex items-center justify-between gap-4">
+                    <div class="space-y-2">
+                        <h3 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
+                            <i data-lucide="award" class="w-4 h-4 text-amber-500"></i>
+                            現在のマスター度
+                        </h3>
+                        <p class="text-[11px] text-slate-500 leading-normal">
+                            「覚えた！」に登録した熟語の割合です。まずは50%を目標に！
+                        </p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                            <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-md font-bold flex items-center gap-1">
+                                <i data-lucide="check" class="w-3 h-3"></i> 覚えた: <span id="stats-mastered">0</span>
+                            </span>
+                            <span class="text-[10px] bg-orange-50 text-orange-700 px-2 py-0.5 rounded-md font-bold flex items-center gap-1">
+                                <i data-lucide="help-circle" class="w-3 h-3"></i> 苦手: <span id="stats-weak">0</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- 円形プログレスメーター -->
+                    <div class="relative flex items-center justify-center w-20 h-20 shrink-0">
+                        <svg class="w-full h-full transform -rotate-90">
+                            <circle cx="40" cy="40" r="34" stroke="#f1f5f9" stroke-width="6" fill="transparent"/>
+                            <circle id="progress-circle" cx="40" cy="40" r="34" stroke="#10b981" stroke-width="6" fill="transparent" stroke-dasharray="213.6" stroke-dashoffset="213.6" class="transition-all duration-700 ease-out"/>
+                        </svg>
+                        <div class="absolute flex flex-col items-center">
+                            <span id="progress-percent" class="text-base font-black text-slate-800">0%</span>
+                            <span id="progress-fraction" class="text-[8px] text-slate-400 font-bold">0/50</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 出題モードセレクト（親指でタップしやすいカード型ボタン） -->
+                <div class="space-y-3">
+                    <span class="text-[11px] font-bold text-slate-400 tracking-wider block uppercase">出題モードを選択</span>
+                    
+                    <div class="space-y-3">
+                        <!-- 10問ずつモード -->
+                        <button onclick="startQuiz('ten')" class="w-full bg-white hover:bg-slate-50 active:scale-[0.98] transition border border-slate-200/80 rounded-2xl p-4 text-left shadow-xs flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-black">10</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">10問ランダム</h4>
+                                    <p class="text-[11px] text-slate-500">スキマ時間にサクッと復習する基本モード</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </button>
+
+                        <!-- 一気に50問チャレンジ -->
+                        <button onclick="startQuiz('fifty')" class="w-full bg-white hover:bg-slate-50 active:scale-[0.98] transition border border-slate-200/80 rounded-2xl p-4 text-left shadow-xs flex items-center justify-between">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-black">50</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-800 text-sm">一気に50問チャレンジ</h4>
+                                    <p class="text-[11px] text-slate-500">全熟語50問から総復習をガッツリ行います</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </button>
+
+                        <!-- 間違えた問題の復習 -->
+                        <button id="btn-mode-review" onclick="startQuiz('review')" class="w-full border rounded-2xl p-4 text-left shadow-xs flex items-center justify-between transition-all">
+                            <div class="flex items-center space-x-3">
+                                <div id="review-badge" class="w-10 h-10 rounded-xl flex items-center justify-center font-black">0</div>
+                                <div>
+                                    <h4 id="review-title" class="font-bold text-sm">苦手問題の復習</h4>
+                                    <p class="text-[11px] text-slate-500">「わからない」と答えた弱点を徹底克服</p>
+                                </div>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-slate-400"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 簡易リセット部 -->
+                <div class="flex items-center justify-between bg-slate-100 border border-slate-200 p-3 rounded-xl text-xs">
+                    <span class="text-slate-500 flex items-center gap-1">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>ブラウザに自動保存中
+                    </span>
+                    <button onclick="showResetConfirm()" class="text-red-500 font-bold active:opacity-75">
+                        記録をリセット
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- SUB-TAB: 熟語一覧（辞書のように使えるフィルター付） -->
+            <div id="tab-content-list" class="space-y-3 fade-in-up hidden flex-1 flex flex-col">
+                <!-- 検索バー -->
+                <div class="relative">
+                    <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4"></i>
+                    <input type="text" id="search-input" oninput="renderList()" placeholder="検索（熟語、意味、例文）..." class="w-full pl-9 pr-4 py-2 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <!-- フィルターボタン -->
+                <div class="flex gap-1 overflow-x-auto pb-1 text-[11px] font-bold" id="filter-buttons">
+                    <!-- Javascriptで生成 -->
+                </div>
+
+                <!-- 熟語カード一覧コンテナ -->
+                <div id="list-container" class="space-y-2.5 flex-1 overflow-y-auto max-h-[50vh] pr-1">
+                    <!-- リストがここに並ぶ -->
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== SCREEN 2: QUIZ ==================== -->
+        <div id="screen-quiz" class="hidden flex-1 flex flex-col justify-between space-y-4">
+            
+            <!-- 上部：進行状況表示 -->
+            <div class="space-y-1">
+                <div class="flex justify-between items-center text-xs font-bold text-slate-400">
+                    <span id="quiz-title-text">モード: --</span>
+                    <span id="quiz-count-text">0 / 0</span>
+                </div>
+                <div class="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                    <div id="quiz-bar" class="bg-gradient-to-r from-emerald-500 to-teal-500 h-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- フラッシュカード（中央部） -->
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-5 md:p-6 flex-1 flex flex-col justify-between min-h-[280px] relative overflow-hidden">
+                <div id="card-index" class="absolute right-5 top-3 text-5xl font-black text-slate-50 select-none pointer-events-none">No.--</div>
+                
+                <!-- 問題部分（熟語 ＆ 例文の英語のみ！） -->
+                <div class="space-y-5 z-10">
+                    <div class="flex items-center gap-2">
+                        <span class="text-[9px] font-extrabold tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">英検®準2級 頻出</span>
+                        <!-- 音声読み上げボタン -->
+                        <button onclick="speakCurrentPhrase()" class="p-1 bg-slate-100 hover:bg-slate-200 active:scale-90 rounded-full text-slate-600 transition" title="音声を聞く">
+                            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- 熟語英語（常に表示） -->
+                    <h2 id="card-phrase" class="text-2xl font-black text-slate-900 tracking-tight leading-snug">---</h2>
+
+                    <!-- 例文英語（常に表示） -->
+                    <div class="space-y-1 bg-slate-50 p-3.5 rounded-xl border border-slate-100">
+                        <span class="text-[9px] font-bold text-slate-400 block uppercase tracking-wide">English Example</span>
+                        <p id="card-sentence" class="text-slate-700 text-sm italic font-serif leading-relaxed">"---"</p>
+                    </div>
+                </div>
+
+                <!-- 回答後にオープンされる部分（和文訳 ＆ 例文和訳） -->
+                <div id="card-answer-box" class="hidden mt-4 pt-4 border-t border-dashed border-slate-200 space-y-4 fade-in-up z-10">
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-bold text-emerald-600 block uppercase tracking-wide">和訳・意味</span>
+                        <div id="card-meaning" class="text-base font-extrabold text-slate-900 bg-emerald-50/70 border border-emerald-100 inline-block px-3 py-0.5 rounded-lg">---</div>
+                    </div>
+                    <div class="space-y-1">
+                        <span class="text-[9px] font-bold text-slate-400 block uppercase tracking-wide">例文の日本語訳</span>
+                        <p id="card-translation" class="text-slate-600 text-xs font-semibold leading-relaxed">---</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- スマホ操作最適化：最下部の固定操作エリア -->
+            <div class="pt-2">
+                <!-- 回答前のボタン：二者択一 -->
+                <div id="quiz-ops-question" class="grid grid-cols-2 gap-3">
+                    <button onclick="answerQuestion(false)" class="flex items-center justify-center gap-2 bg-white active:bg-orange-50 text-orange-600 border-2 border-orange-500 rounded-2xl py-4 font-black transition-all shadow-xs">
+                        <i data-lucide="help-circle" class="w-5 h-5"></i>
+                        <span>わからない</span>
+                    </button>
+                    <button onclick="answerQuestion(true)" class="flex items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 text-white border-2 border-emerald-600 rounded-2xl py-4 font-black transition-all shadow-md">
+                        <i data-lucide="check" class="w-5 h-5"></i>
+                        <span>覚えた！</span>
+                    </button>
+                </div>
+                <!-- 回答後の「次へ」ボタン -->
+                <div id="quiz-ops-next" class="hidden">
+                    <button onclick="goToNextCard()" class="w-full flex items-center justify-center gap-2 bg-slate-800 active:bg-slate-950 text-white rounded-2xl py-4 font-black transition shadow-md">
+                        <span id="next-btn-text">次の問題へ</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ==================== SCREEN 3: RESULT ==================== -->
+        <div id="screen-result" class="hidden flex-1 flex flex-col justify-between space-y-5 fade-in-up">
+            
+            <div class="bg-white rounded-3xl border border-slate-200/80 shadow-md p-6 text-center space-y-5 flex-1 flex flex-col justify-center">
+                <div class="mx-auto w-14 h-14 rounded-full bg-gradient-to-tr from-amber-400 to-amber-300 text-white flex items-center justify-center shadow-xs">
+                    <i data-lucide="award" class="w-7 h-7"></i>
+                </div>
+
+                <div class="space-y-1">
+                    <h2 class="text-xl font-extrabold text-slate-800">学習完了！</h2>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        今日の努力が将来を変えます。決めたルールを積み重ねましょう！
+                    </p>
+                </div>
+
+                <!-- 今回の結果スコア -->
+                <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                    <div class="text-center border-r border-slate-200">
+                        <span id="result-mastered-count" class="block text-xl font-black text-emerald-600">0問</span>
+                        <span class="text-[10px] text-slate-400 font-bold">今回「覚えた！」</span>
+                    </div>
+                    <div class="text-center">
+                        <span id="result-weak-count" class="block text-xl font-black text-orange-500">0問</span>
+                        <span class="text-[10px] text-slate-400 font-bold">今回「わからない」</span>
+                    </div>
+                </div>
+
+                <!-- 今回わからなかった苦手リストのクイック見直し -->
+                <div id="result-weak-box" class="space-y-2 text-left hidden">
+                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wide">もう一度見ておこう:</span>
+                    <div id="result-weak-list" class="space-y-1.5 max-h-36 overflow-y-auto pr-1">
+                        <!-- ここに間違えた項目が並びます -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 下部ボタン -->
+            <div class="grid grid-cols-1 gap-2.5">
+                <button onclick="startQuiz(currentMode)" class="w-full flex items-center justify-center gap-2 bg-slate-100 active:bg-slate-200 text-slate-700 rounded-xl py-3.5 text-xs font-bold transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    同じモードでもう一度挑戦
+                </button>
+                <button onclick="confirmGoHome()" class="w-full flex items-center justify-center gap-2 bg-emerald-600 active:bg-emerald-700 text-white rounded-xl py-3.5 text-xs font-bold transition">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    ダッシュボードに戻る
+                </button>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- --- モーダル: 記録削除確認 --- -->
+    <div id="modal-reset" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-4 border border-slate-100 animate-scale-up">
+            <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-5 h-5"></i>
+            </div>
+            <div class="text-center space-y-1">
+                <h3 class="text-sm font-bold text-slate-900">学習記録を完全にリセットしますか？</h3>
+                <p class="text-[11px] text-slate-500 leading-normal">「覚えた」や「苦手」のフラグを含む、すべての履歴データが消去されます。</p>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+                <button onclick="hideResetConfirm()" class="bg-slate-100 active:bg-slate-200 text-slate-700 py-2 rounded-xl text-xs font-bold transition">戻る</button>
+                <button onclick="executeReset()" class="bg-red-600 active:bg-red-700 text-white py-2 rounded-xl text-xs font-bold transition">完全にリセット</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- --- フッター（非公式免責事項） --- -->
+    <footer class="bg-slate-100 py-3 text-center border-t border-slate-200">
+        <p class="text-[8px] text-slate-400">© 英検®準2級 熟語50選 徹底攻略 (PDF提供: こども英語ガイド)</p>
+        <p class="text-[7px] text-slate-300 mt-0.5">※英検®は、公益財団法人日本英語検定協会の登録商標です。本コンテンツは同協会の承認を受けたものではありません。</p>
+    </footer>
+
+    <!-- ----------------------------------------------------
+         Javascriptアプリケーション制御
+    ----------------------------------------------------- -->
+    <script>
+        // PDFから正確に移植した英検準2級熟語データ (全50問)
+        const IDIOMS_DATABASE = [
+            { id: 1, phrase: "too ... to do", meaning: "〜すぎて･･･できない", sentence: "This bag is too heavy to carry alone.", translation: "このカバンは重すぎて1人で持てない" },
+            { id: 2, phrase: "as a result", meaning: "その結果", sentence: "Ryo practiced hard. As a result, he won.", translation: "リオは猛練習した。その結果、優勝した" },
+            { id: 3, phrase: "so that...", meaning: "とても〜なので･･･だ", sentence: "It was so cold that the lake froze over.", translation: "とても寒いので、湖が凍ってしまった" },
+            { id: 4, phrase: "due to ~", meaning: "〜が原因で", sentence: "The game was canceled due to the storm.", translation: "嵐のせいで試合が中止になった" },
+            { id: 5, phrase: "either A or B", meaning: "AかBのどちらか", sentence: "Choose either the red one or the blue one.", translation: "赤いやつか青いやつのどちらかを選んで" },
+            { id: 6, phrase: "after all", meaning: "結局", sentence: "I was worried, but the test was easy after all.", translation: "心配だったが、結局テストは簡単だった" },
+            { id: 7, phrase: "not only A but also B", meaning: "AだけでなくBも", sentence: "Yuki is not only kind but also brave.", translation: "ユキは優しいだけでなく勇敢でもある" },
+            { id: 8, phrase: "make sure", meaning: "確かめる", sentence: "Make sure you have your ticket.", translation: "チケットを持っているか確かめて" },
+            { id: 9, phrase: "whether A or B", meaning: "AなのかBなのか", sentence: "I don't know whether he will come or not.", translation: "彼が来るか来ないか分からない" },
+            { id: 10, phrase: "in addition to ~", meaning: "〜に加えて", sentence: "In addition to English, Mari speaks French.", translation: "英語に加えて、マリはフランス語も話せる" },
+            { id: 11, phrase: "so that ~", meaning: "〜するために", sentence: "Jun left early so that he could get a seat.", translation: "席を取るために、ジュンは早く出かけた" },
+            { id: 12, phrase: "on purpose", meaning: "わざと", sentence: "My friend broke the window on purpose.", translation: "私の友だちはわざと窓を割った" },
+            { id: 13, phrase: "spend time doing", meaning: "〜するのに時間を使う", sentence: "Ken spends a lot of time reading books.", translation: "ケンは本を読むのに多くの時間を使っている" },
+            { id: 14, phrase: "used to do", meaning: "以前はよく〜した", sentence: "Our grandfather used to walk to school every day.", translation: "祖父は以前、毎日歩いて通学していた" },
+            { id: 15, phrase: "have trouble doing", meaning: "〜するのに苦労する", sentence: "My father has trouble reading small letters.", translation: "父は小さい字を読むのに苦労している" },
+            { id: 16, phrase: "be used to doing", meaning: "〜するのに慣れている", sentence: "Saki is used to getting up at five.", translation: "サキは5時に起きるのに慣れている" },
+            { id: 17, phrase: "would rather do", meaning: "むしろ〜したい", sentence: "I would rather stay home today.", translation: "今日はむしろ家にいたいな" },
+            { id: 18, phrase: "in spite of ~", meaning: "〜にもかかわらず", sentence: "In spite of the rain, we played soccer.", translation: "雨にもかかわらず、私たちはサッカーをした" },
+            { id: 19, phrase: "by heart", meaning: "暗記して", sentence: "My brother knows all the answers by heart.", translation: "私の兄はすべての答えを暗記している" },
+            { id: 20, phrase: "take turns", meaning: "交代でする", sentence: "We took turns cleaning the classroom.", translation: "私たちは交代で教室のそうじをした" },
+            { id: 21, phrase: "in place of ~", meaning: "〜の代わりに", sentence: "The captain spoke in place of our teacher.", translation: "キャプテンは先生の代わりに話した" },
+            { id: 22, phrase: "find out ~", meaning: "〜を調べて知る", sentence: "Hana found out the truth by herself.", translation: "ハナは自分で真実を調べて知った" },
+            { id: 23, phrase: "happen to do", meaning: "たまたま〜する", sentence: "My mother happened to find a rare book there.", translation: "母はそこでたまたまレアな本を見つけた" },
+            { id: 24, phrase: "look forward to ~", meaning: "〜を楽しみにする", sentence: "My cousin is looking forward to the school trip.", translation: "私のいとこは遠足を楽しみにしている" },
+            { id: 25, phrase: "run out of ~", meaning: "〜がなくなる", sentence: "We ran out of time during the test.", translation: "テスト中に時間がなくなった" },
+            { id: 26, phrase: "get over ~", meaning: "〜を乗り越える", sentence: "My friend got over her fear of speaking English.", translation: "私の友だちは英語を話す恐怖を乗り越えた" },
+            { id: 27, phrase: "keep up with ~", meaning: "〜についていく", sentence: "I can't keep up with this fast class.", translation: "私はこの速い授業についていけない" },
+            { id: 28, phrase: "get along with ~", meaning: "〜とうまくやる", sentence: "Aoi gets along well with her classmates.", translation: "アオイはクラスメートとうまくやっている" },
+            { id: 29, phrase: "catch up with ~", meaning: "〜に追いつく", sentence: "I studied hard to catch up with my classmates.", translation: "私はクラスメートに追いつくために一生懸命勉強した" },
+            { id: 30, phrase: "get rid of ~", meaning: "〜を取りのぞく", sentence: "We need to get rid of this problem.", translation: "私たちはこの問題を取りのぞく必要がある" },
+            { id: 31, phrase: "break down", meaning: "故障する", sentence: "Our bus broke down on the way to school.", translation: "学校へ向かう途中でバスが故障した" },
+            { id: 32, phrase: "point out ~", meaning: "〜を指摘する", sentence: "Our teacher pointed out my spelling mistakes.", translation: "先生がスペルミスを指摘した" },
+            { id: 33, phrase: "hand in ~", meaning: "〜を提出する", sentence: "Please hand in your report by Friday.", translation: "金曜までにレポートを提出してください" },
+            { id: 34, phrase: "come up with ~", meaning: "〜を思いつく", sentence: "Our boss came up with a great idea.", translation: "ボスがすばらしいアイデアを思いついた" },
+            { id: 35, phrase: "drop by ~", meaning: "〜に立ちよる", sentence: "Please drop by my house when you are free.", translation: "ヒマなときは、うちに立ちよってね" },
+            { id: 36, phrase: "put off ~", meaning: "〜を延期する", sentence: "Our school put off the trip due to the rain.", translation: "雨が原因で、学校は遠足を延期した" },
+            { id: 37, phrase: "make up one's mind", meaning: "決心する", sentence: "I made up my mind to study abroad.", translation: "オレは留学すると決心した" },
+            { id: 38, phrase: "run into ~", meaning: "〜に偶然会う", sentence: "I ran into my old friend at the station.", translation: "駅で昔の友だちに偶然会った" },
+            { id: 39, phrase: "go through ~", meaning: "〜を経験する", sentence: "My sister went through a hard time last year.", translation: "私の妹は去年、つらい時期を経験した" },
+            { id: 40, phrase: "show off ~", meaning: "〜を自慢する", sentence: "Kota always shows off his new sneakers.", translation: "コウタは新しいスニーカーをいつも自慢する" },
+            { id: 41, phrase: "hang up", meaning: "電話を切る", sentence: "My mother hung up before I could answer.", translation: "母は、私が返事する前に電話を切った" },
+            { id: 42, phrase: "bring up ~", meaning: "〜を育てる", sentence: "Mei was brought up by her grandparents.", translation: "メイは祖父母に育てられた" },
+            { id: 43, phrase: "bring about ~", meaning: "〜をもたらす", sentence: "The new rule brought about big changes.", translation: "新しいルールが大きな変化をもたらした" },
+            { id: 44, phrase: "take over ~", meaning: "〜を引きつぐ", sentence: "Rina took over the job from Mr. Brown.", translation: "リナがブラウン先生の仕事を引きついだ" },
+            { id: 45, phrase: "look up to ~", meaning: "〜を尊敬する", sentence: "Many students look up to their coach.", translation: "多くの生徒がコーチを尊敬している" },
+            { id: 46, phrase: "look down on ~", meaning: "〜を見下す", sentence: "You should never look down on others.", translation: "他人を見下してはいけません" },
+            { id: 47, phrase: "take after ~", meaning: "〜に似ている", sentence: "Nana takes after her mother in many ways.", translation: "ナナはいろんな面で母親に似ている" },
+            { id: 48, phrase: "make out ~", meaning: "〜を理解する", sentence: "My uncle could not make out what I wrote.", translation: "おじは私が何を書いたか理解できなかった" },
+            { id: 49, phrase: "turn out to be ~", meaning: "〜だと分かる", sentence: "The rumor turned out to be true.", translation: "そのうわさが本当だと分かった" },
+            { id: 50, phrase: "stand for ~", meaning: "〜を表す", sentence: "What does \"UNK\" stand for?", translation: "「UNK」って、何を表してますか？" }
+        ];
+
+        // 状態ストア
+        let masteredIds = JSON.parse(localStorage.getItem('pre2_mastered')) || [];
+        let weakIds = JSON.parse(localStorage.getItem('pre2_weak')) || [];
+
+        // アプリの状態
+        let currentScreen = 'home';
+        let currentHomeTab = 'dashboard';
+        let currentFilterType = 'all';
+
+        // セッション状態
+        let currentMode = 'ten'; // 'ten' | 'fifty' | 'review'
+        let quizList = [];
+        let currentQuizIndex = 0;
+        let sessionAnswers = []; // 今回の回答履歴
+
+        // アプリ立ち上げ時の実行
+        window.addEventListener('DOMContentLoaded', () => {
+            updateUI();
+            lucide.createIcons();
+        });
+
+        // 永続化と数値同期
+        function updateUI() {
+            localStorage.setItem('pre2_mastered', JSON.stringify(masteredIds));
+            localStorage.setItem('pre2_weak', JSON.stringify(weakIds));
+
+            const total = IDIOMS_DATABASE.length;
+            const mastered = masteredIds.length;
+            const weak = weakIds.length;
+            const percent = Math.round((mastered / total) * 100);
+
+            // ヘッダー・ダッシュボード
+            document.getElementById('header-badge').innerText = `${percent}%`;
+            document.getElementById('stats-mastered').innerText = mastered;
+            document.getElementById('stats-weak').innerText = weak;
+            document.getElementById('progress-percent').innerText = `${percent}%`;
+            document.getElementById('progress-fraction').innerText = `${mastered}/${total}`;
+
+            // 達成状況サークルの計算 (外周: 213.6)
+            const strokeOffset = 213.6 * (1 - percent / 100);
+            document.getElementById('progress-circle').setAttribute('stroke-dashoffset', strokeOffset);
+
+            // モチベーションバナーの言葉の動的変化（モチベーションアップ！）
+            const bannerTitle = document.getElementById('banner-title');
+            const bannerDesc = document.getElementById('banner-desc');
+            if (percent === 0) {
+                bannerTitle.innerText = "まずは今日「ルール」を決めよう！";
+                bannerDesc.innerText = "「1日10問」でも十分。まずはランダム10問スタートをタップ！";
+            } else if (percent < 30) {
+                bannerTitle.innerText = "いい滑り出しです！その調子！";
+                bannerDesc.innerText = "決めた計画を実行できていますね。ルーズさに打ち勝つ一歩です。";
+            } else if (percent < 70) {
+                bannerTitle.innerText = "半分近く覚えました！素晴らしい！";
+                bannerDesc.innerText = "習慣が固まり始めています。苦手な問題を繰り返すのがコツです。";
+            } else if (percent < 100) {
+                bannerTitle.innerText = "合格まであと一息！ラストスパート！";
+                bannerDesc.innerText = "苦手な問題だけを潰していくと、驚くほど記憶に定着しますよ。";
+            } else {
+                bannerTitle.innerText = "全50語マスター！完璧です！";
+                bannerDesc.innerText = "ついに達成しました！本番の試験でも自信を持って解けるはずです。";
+            }
+
+            // 苦手復習ボタン
+            const reviewBtn = document.getElementById('btn-mode-review');
+            const reviewBadge = document.getElementById('review-badge');
+            const reviewTitle = document.getElementById('review-title');
+
+            reviewBadge.innerText = weak;
+            if (weak === 0) {
+                reviewBtn.className = "w-full bg-slate-100 border border-slate-200/50 rounded-2xl p-4 text-left shadow-xs flex items-center justify-between opacity-50 cursor-not-allowed";
+                reviewTitle.className = "font-bold text-slate-400 text-sm";
+            } else {
+                reviewBtn.className = "w-full bg-white hover:bg-slate-50 active:scale-[0.98] transition border border-slate-200/80 rounded-2xl p-4 text-left shadow-xs flex items-center justify-between";
+                reviewTitle.className = "font-bold text-slate-800 text-sm";
+                reviewBadge.className = "w-10 h-10 rounded-xl bg-orange-100 text-orange-700 flex items-center justify-center font-black";
+            }
+
+            renderFilterButtons();
+        }
+
+        // タブ切り替え
+        function switchHomeTab(tabName) {
+            currentHomeTab = tabName;
+            const btnDash = document.getElementById('tab-btn-dashboard');
+            const btnList = document.getElementById('tab-btn-list');
+            const contentDash = document.getElementById('tab-content-dashboard');
+            const contentList = document.getElementById('tab-content-list');
+
+            if (tabName === 'dashboard') {
+                btnDash.className = "flex-1 py-2 text-xs font-bold text-center rounded-lg bg-white text-emerald-700 shadow-xs transition-all";
+                btnList.className = "flex-1 py-2 text-xs font-bold text-center rounded-lg text-slate-500 hover:text-slate-700 transition-all";
+                contentDash.classList.remove('hidden');
+                contentList.classList.add('hidden');
+            } else {
+                btnDash.className = "flex-1 py-2 text-xs font-bold text-center rounded-lg text-slate-500 hover:text-slate-700 transition-all";
+                btnList.className = "flex-1 py-2 text-xs font-bold text-center rounded-lg bg-white text-emerald-700 shadow-xs transition-all";
+                contentDash.classList.add('hidden');
+                contentList.classList.remove('hidden');
+                renderList();
+            }
+        }
+
+        // フィルターボタン
+        function renderFilterButtons() {
+            const container = document.getElementById('filter-buttons');
+            if (!container) return;
+
+            const total = IDIOMS_DATABASE.length;
+            const mastered = masteredIds.length;
+            const weak = weakIds.length;
+            const unlearned = total - mastered - weak;
+
+            container.innerHTML = `
+                <button onclick="setFilter('all')" class="px-3 py-1.5 rounded-full shrink-0 ${currentFilterType === 'all' ? 'bg-slate-800 text-white' : 'bg-slate-200/60 text-slate-600'}">すべて (${total})</button>
+                <button onclick="setFilter('mastered')" class="px-3 py-1.5 rounded-full shrink-0 flex items-center gap-1 ${currentFilterType === 'mastered' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700'}"><i data-lucide="check" class="w-3 h-3"></i>覚えた (${mastered})</button>
+                <button onclick="setFilter('weak')" class="px-3 py-1.5 rounded-full shrink-0 flex items-center gap-1 ${currentFilterType === 'weak' ? 'bg-orange-500 text-white' : 'bg-orange-50 text-orange-700'}"><i data-lucide="help-circle" class="w-3 h-3"></i>苦手 (${weak})</button>
+                <button onclick="setFilter('unlearned')" class="px-3 py-1.5 rounded-full shrink-0 ${currentFilterType === 'unlearned' ? 'bg-slate-800 text-white' : 'bg-slate-200/60 text-slate-500'}">未チェック (${unlearned})</button>
+            `;
+            lucide.createIcons();
+        }
+
+        function setFilter(filterType) {
+            currentFilterType = filterType;
+            renderFilterButtons();
+            renderList();
+        }
+
+        // リスト（一覧）描画
+        function renderList() {
+            const container = document.getElementById('list-container');
+            const searchVal = document.getElementById('search-input').value.toLowerCase();
+
+            const filtered = IDIOMS_DATABASE.filter(item => {
+                const text = `${item.phrase} ${item.meaning} ${item.sentence} ${item.translation}`.toLowerCase();
+                const matchesSearch = text.includes(searchVal);
+
+                if (!matchesSearch) return false;
+                if (currentFilterType === 'mastered') return masteredIds.includes(item.id);
+                if (currentFilterType === 'weak') return weakIds.includes(item.id);
+                if (currentFilterType === 'unlearned') return !masteredIds.includes(item.id) && !weakIds.includes(item.id);
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 bg-white rounded-2xl border border-dashed border-slate-200">
+                        <p class="text-slate-400 text-xs">見つかりませんでした</p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isMastered = masteredIds.includes(item.id);
+                const isWeak = weakIds.includes(item.id);
+
+                return `
+                    <div class="p-4 rounded-2xl border transition bg-white shadow-xs ${isMastered ? 'border-emerald-300 bg-emerald-50/10' : isWeak ? 'border-orange-300 bg-orange-50/10' : 'border-slate-200'}">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <span class="text-[9px] font-bold text-slate-400">No.${item.id}</span>
+                                <h4 class="font-extrabold text-slate-900 text-base leading-tight mt-0.5">${item.phrase}</h4>
+                                <div class="mt-1 text-xs font-extrabold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md inline-block">${item.meaning}</div>
+                            </div>
+                            <div class="flex gap-1 shrink-0">
+                                <button onclick="toggleCardStatus(${item.id}, 'mastered')" class="p-2 rounded-xl border transition active:scale-95 ${isMastered ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-200 text-slate-400'}">
+                                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="toggleCardStatus(${item.id}, 'weak')" class="p-2 rounded-xl border transition active:scale-95 ${isWeak ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-slate-200 text-slate-400'}">
+                                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-3 border-t border-slate-100 text-[11px] space-y-1">
+                            <p class="text-slate-600"><span class="font-bold text-slate-400 mr-1">例文:</span>${item.sentence}</p>
+                            <p class="text-slate-500"><span class="font-bold text-slate-400 mr-1">訳:</span>${item.translation}</p>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // リストトグル
+        function toggleCardStatus(id, type) {
+            if (type === 'mastered') {
+                if (masteredIds.includes(id)) {
+                    masteredIds = masteredIds.filter(i => i !== id);
+                } else {
+                    masteredIds.push(id);
+                    weakIds = weakIds.filter(i => i !== id);
+                }
+            } else {
+                if (weakIds.includes(id)) {
+                    weakIds = weakIds.filter(i => i !== id);
+                } else {
+                    weakIds.push(id);
+                    masteredIds = masteredIds.filter(i => i !== id);
+                }
+            }
+            updateUI();
+            renderList();
+        }
+
+        // クイズ開始
+        function startQuiz(mode) {
+            currentMode = mode;
+            let tempPool = [];
+
+            if (mode === 'ten') {
+                tempPool = [...IDIOMS_DATABASE].sort(() => 0.5 - Math.random()).slice(0, 10);
+            } else if (mode === 'fifty') {
+                tempPool = [...IDIOMS_DATABASE].sort(() => 0.5 - Math.random());
+            } else if (mode === 'review') {
+                tempPool = IDIOMS_DATABASE.filter(item => weakIds.includes(item.id)).sort(() => 0.5 - Math.random());
+            }
+
+            if (tempPool.length === 0) return;
+
+            quizList = tempPool;
+            currentQuizIndex = 0;
+            sessionAnswers = [];
+
+            const modeTitleMap = { 'ten': '10問ランダム', 'fifty': '一気に50問チャレンジ', 'review': '苦手問題特訓' };
+            document.getElementById('quiz-title-text').innerText = modeTitleMap[mode];
+
+            setupQuizCard();
+            
+            // 画面を切り替える
+            document.getElementById('screen-home').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-quiz').classList.remove('hidden');
+            document.getElementById('nav-home-btn').classList.remove('hidden');
+            currentScreen = 'quiz';
+        }
+
+        // 読み上げ機能（iOS/Androidの標準Speech TTSを使用）
+        function speakCurrentPhrase() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel(); // 進行中の読み上げをストップ
+                const item = quizList[currentQuizIndex];
+                
+                // 熟語を読み上げ
+                const phraseUtterance = new SpeechSynthesisUtterance(item.phrase);
+                phraseUtterance.lang = 'en-US';
+                phraseUtterance.rate = 0.9; // 聞き取りやすいよう少しゆっくり
+
+                // 続いて少し間をあけて例文を読み上げ
+                phraseUtterance.onend = () => {
+                    const sentenceUtterance = new SpeechSynthesisUtterance(item.sentence);
+                    sentenceUtterance.lang = 'en-US';
+                    sentenceUtterance.rate = 0.95;
+                    window.speechSynthesis.speak(sentenceUtterance);
+                };
+
+                window.speechSynthesis.speak(phraseUtterance);
+            }
+        }
+
+        // フラッシュカードの内容設定
+        function setupQuizCard() {
+            const item = quizList[currentQuizIndex];
+
+            // 進行
+            document.getElementById('quiz-count-text').innerText = `${currentQuizIndex + 1} / ${quizList.length}`;
+            const progressPercent = ((currentQuizIndex + 1) / quizList.length) * 100;
+            document.getElementById('quiz-bar').style.width = `${progressPercent}%`;
+
+            // 出題文面
+            document.getElementById('card-index').innerText = `No.${item.id}`;
+            document.getElementById('card-phrase').innerText = item.phrase;
+            document.getElementById('card-sentence').innerText = item.sentence;
+
+            // 隠し情報
+            document.getElementById('card-meaning').innerText = item.meaning;
+            document.getElementById('card-translation').innerText = item.translation;
+
+            // ビューの初期化（英語のみ）
+            document.getElementById('card-answer-box').classList.add('hidden');
+            document.getElementById('quiz-ops-question').classList.remove('hidden');
+            document.getElementById('quiz-ops-next').classList.add('hidden');
+        }
+
+        // 「覚えた！」「わからない」を選択した時
+        function answerQuestion(isKnow) {
+            const item = quizList[currentQuizIndex];
+
+            sessionAnswers.push({
+                id: item.id,
+                phrase: item.phrase,
+                meaning: item.meaning,
+                status: isKnow ? 'know' : 'dont_know'
+            });
+
+            if (isKnow) {
+                if (!masteredIds.includes(item.id)) masteredIds.push(item.id);
+                weakIds = weakIds.filter(i => i !== item.id);
+            } else {
+                if (!weakIds.includes(item.id)) weakIds.push(item.id);
+                masteredIds = masteredIds.filter(i => i !== item.id);
+            }
+            updateUI();
+
+            // 回答オープン
+            document.getElementById('card-answer-box').classList.remove('hidden');
+            document.getElementById('quiz-ops-question').classList.add('hidden');
+            document.getElementById('quiz-ops-next').classList.remove('hidden');
+
+            // 次のボタン表記変更
+            const nextBtnText = document.getElementById('next-btn-text');
+            if (currentQuizIndex + 1 < quizList.length) {
+                nextBtnText.innerText = "次の問題へ";
+            } else {
+                nextBtnText.innerText = "結果を確認する";
+            }
+        }
+
+        // カードを進める
+        function goToNextCard() {
+            if (currentQuizIndex + 1 < quizList.length) {
+                currentQuizIndex++;
+                setupQuizCard();
+            } else {
+                showResults();
+            }
+        }
+
+        // リザルト表示
+        function showResults() {
+            const knows = sessionAnswers.filter(a => a.status === 'know');
+            const dontKnows = sessionAnswers.filter(a => a.status === 'dont_know');
+
+            document.getElementById('result-mastered-count').innerText = `${knows.length}問`;
+            document.getElementById('result-weak-count').innerText = `${dontKnows.length}問`;
+
+            const weakBox = document.getElementById('result-weak-box');
+            const weakContainer = document.getElementById('result-weak-list');
+
+            if (dontKnows.length > 0) {
+                weakBox.classList.remove('hidden');
+                weakContainer.innerHTML = dontKnows.map(ans => `
+                    <div class="text-[11px] bg-orange-50/50 border border-orange-100 rounded-lg p-2.5 flex justify-between gap-2">
+                        <span class="font-extrabold text-slate-800">${ans.phrase}</span>
+                        <span class="text-slate-500">${ans.meaning}</span>
+                    </div>
+                `).join('');
+            } else {
+                weakBox.classList.add('hidden');
+            }
+
+            // 画面を切り替える
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.remove('hidden');
+            document.getElementById('nav-home-btn').classList.remove('hidden');
+            currentScreen = 'result';
+        }
+
+        // ホーム戻る制御
+        function confirmGoHome() {
+            if (currentScreen === 'quiz') {
+                if (confirm("学習を中断してホームに戻りますか？今回の回答実績はリセットされます。")) {
+                    backToHome();
+                }
+            } else {
+                backToHome();
+            }
+        }
+
+        function backToHome() {
+            document.getElementById('screen-quiz').classList.add('hidden');
+            document.getElementById('screen-result').classList.add('hidden');
+            document.getElementById('screen-home').classList.remove('hidden');
+            document.getElementById('nav-home-btn').classList.add('hidden');
+            currentScreen = 'home';
+            updateUI();
+        }
+
+        // リセットモーダル
+        function showResetConfirm() {
+            document.getElementById('modal-reset').classList.remove('hidden');
+        }
+        function hideResetConfirm() {
+            document.getElementById('modal-reset').classList.add('hidden');
+        }
+        function executeReset() {
+            masteredIds = [];
+            weakIds = [];
+            updateUI();
+            renderList();
+            hideResetConfirm();
+        }
+    </script>
+</body>
+</html>
